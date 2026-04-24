@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>DocVault — HR Admin</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  :root{--bg:#0a0c10;--surface:#12151c;--border:#1e2330;--accent:#e8c547;--accent2:#3b82f6;--red:#ef4444;--green:#22c55e;--purple:#8b5cf6;--text:#f0f2f7;--muted:#6b7280;}
+  body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;min-height:100vh;}
+  nav{background:var(--surface);border-bottom:1px solid var(--border);padding:0 32px;height:64px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100;}
+  .logo{display:flex;align-items:center;gap:10px;font-family:'Syne',sans-serif;font-size:20px;font-weight:800;}
+  .logo-icon{width:36px;height:36px;background:var(--accent);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:16px;}
+  .logo span{color:var(--accent);}
+  .nav-right{display:flex;align-items:center;gap:14px;}
+  .badge-admin{background:rgba(239,68,68,.15);color:var(--red);border:1px solid rgba(239,68,68,.3);border-radius:20px;padding:4px 12px;font-size:12px;font-weight:600;}
+  .avatar{width:36px;height:36px;background:linear-gradient(135deg,#ef4444,#f59e0b);border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;}
+  .logout{background:none;border:1px solid var(--border);color:var(--muted);border-radius:8px;padding:6px 14px;font-size:13px;cursor:pointer;font-family:'DM Sans',sans-serif;}
+  .container{max-width:1300px;margin:0 auto;padding:32px 24px;}
+  .page-header{margin-bottom:28px;}
+  .page-header h1{font-family:'Syne',sans-serif;font-size:28px;font-weight:700;margin-bottom:6px;}
+  .page-header p{color:var(--muted);font-size:15px;}
+
+  /* STAT ROW */
+  .stat-row{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:32px;}
+  .stat-box{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:20px 22px;}
+  .stat-box .val{font-family:'Syne',sans-serif;font-size:28px;font-weight:800;margin-bottom:4px;}
+  .stat-box .lbl{font-size:12px;color:var(--muted);font-weight:500;}
+  .stat-box .chg{font-size:12px;margin-top:6px;}
+  .up{color:var(--green);}
+  .down{color:var(--red);}
+
+  /* TOOLBAR */
+  .toolbar{display:flex;gap:14px;margin-bottom:20px;flex-wrap:wrap;align-items:center;}
+  .search-wrap{position:relative;flex:1;max-width:380px;}
+  .search-wrap input{width:100%;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:10px 14px 10px 38px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:14px;outline:none;transition:border-color .2s;}
+  .search-wrap input:focus{border-color:var(--accent);}
+  .search-wrap::before{content:'🔍';position:absolute;left:13px;top:50%;transform:translateY(-50%);font-size:13px;}
+  .search-wrap input::placeholder{color:var(--muted);}
+  .sel-wrap{position:relative;}
+  .sel-wrap select{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:10px 32px 10px 14px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:14px;outline:none;appearance:none;cursor:pointer;}
+  .sel-wrap::after{content:'▾';position:absolute;right:12px;top:50%;transform:translateY(-50%);color:var(--muted);pointer-events:none;font-size:12px;}
+  .upload-btn{background:var(--accent);color:#0a0c10;border:none;border-radius:10px;padding:10px 20px;font-family:'Syne',sans-serif;font-size:14px;font-weight:700;cursor:pointer;display:flex;align-items:center;gap:8px;margin-left:auto;transition:opacity .2s;}
+  .upload-btn:hover{opacity:.85;}
+
+  /* TABLE */
+  .table-wrap{background:var(--surface);border:1px solid var(--border);border-radius:16px;overflow:hidden;}
+  table{width:100%;border-collapse:collapse;}
+  th{text-align:left;padding:13px 20px;font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;border-bottom:1px solid var(--border);background:rgba(0,0,0,.2);}
+  td{padding:14px 20px;font-size:14px;border-bottom:1px solid rgba(30,35,48,.6);vertical-align:middle;}
+  tr:last-child td{border-bottom:none;}
+  tr:hover td{background:rgba(255,255,255,.02);}
+  .emp-cell{display:flex;align-items:center;gap:12px;}
+  .emp-av{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:12px;flex-shrink:0;}
+  .emp-name{font-weight:600;}
+  .emp-id{font-size:11px;color:var(--muted);}
+  .type-pill{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:600;}
+  .pill-offer{background:rgba(34,197,94,.1);color:var(--green);}
+  .pill-contract{background:rgba(59,130,246,.1);color:var(--accent2);}
+  .pill-payslip{background:rgba(232,197,71,.1);color:var(--accent);}
+  .pill-appraisal{background:rgba(139,92,246,.1);color:var(--purple);}
+  .pill-compliance{background:rgba(239,68,68,.1);color:var(--red);}
+  .action-btn{background:none;border:1px solid var(--border);border-radius:7px;padding:5px 10px;font-size:12px;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif;color:var(--text);transition:all .2s;margin-right:4px;}
+  .action-btn:hover{border-color:var(--accent);color:var(--accent);}
+  .del-btn{background:none;border:1px solid rgba(239,68,68,.3);border-radius:7px;padding:5px 10px;font-size:12px;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif;color:var(--red);transition:all .2s;}
+  .del-btn:hover{background:rgba(239,68,68,.1);}
+  .pagination{display:flex;align-items:center;justify-content:space-between;padding:16px 24px;border-top:1px solid var(--border);}
+  .pag-info{font-size:13px;color:var(--muted);}
+  .pag-btns{display:flex;gap:8px;}
+  .pag-btn{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:7px 14px;font-size:13px;cursor:pointer;font-family:'DM Sans',sans-serif;color:var(--text);transition:border-color .2s;}
+  .pag-btn:hover,.pag-btn.active{border-color:var(--accent);color:var(--accent);}
+
+  /* MODAL */
+  .overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:200;align-items:center;justify-content:center;backdrop-filter:blur(4px);}
+  .overlay.open{display:flex;}
+  .modal{background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:36px;max-width:480px;width:100%;position:relative;animation:fadeUp .3s ease;}
+  @keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+  .modal h2{font-family:'Syne',sans-serif;font-size:20px;font-weight:700;margin-bottom:20px;}
+  .modal-close{position:absolute;top:16px;right:16px;background:var(--bg);border:1px solid var(--border);border-radius:8px;width:32px;height:32px;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--muted);}
+  label{display:block;font-size:12px;font-weight:500;color:var(--muted);margin-bottom:7px;letter-spacing:.5px;text-transform:uppercase;}
+  .field{margin-bottom:16px;}
+  input,select.modal-select{width:100%;background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:11px 14px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:14px;outline:none;}
+  input:focus{border-color:var(--accent);}
+  .file-drop{border:2px dashed var(--border);border-radius:12px;padding:28px;text-align:center;color:var(--muted);font-size:14px;cursor:pointer;transition:border-color .2s;margin-bottom:16px;}
+  .file-drop:hover{border-color:var(--accent);color:var(--accent);}
+  .modal-btn{width:100%;background:var(--accent);color:#0a0c10;border:none;border-radius:10px;padding:13px;font-family:'Syne',sans-serif;font-size:15px;font-weight:700;cursor:pointer;transition:opacity .2s;margin-top:4px;}
+  .modal-btn:hover{opacity:.85;}
+  /* del confirm */
+  .del-modal{max-width:400px;text-align:center;}
+  .del-modal .warn{font-size:40px;margin-bottom:16px;}
+  .del-modal p{color:var(--muted);font-size:14px;margin-bottom:24px;}
+  .del-modal-btns{display:flex;gap:12px;}
+  .cancel-btn{flex:1;background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:10px;padding:12px;font-family:'Syne',sans-serif;font-size:14px;font-weight:600;cursor:pointer;}
+  .confirm-del{flex:1;background:var(--red);color:#fff;border:none;border-radius:10px;padding:12px;font-family:'Syne',sans-serif;font-size:14px;font-weight:700;cursor:pointer;}
+</style>
+</head>
+<body>
+<nav>
+  <div class="logo"><div class="logo-icon">🗄️</div>Doc<span>Vault</span></div>
+  <div class="nav-right">
+    <span class="badge-admin">HR Admin</span>
+    <div class="avatar">HA</div>
+    <button class="logout" onclick="window.location.href='login.html'">Sign out</button>
+  </div>
+</nav>
+
+<div class="container">
+  <div class="page-header">
+    <h1>HR Admin Dashboard</h1>
+    <p>Manage all employee documents across the organisation</p>
+  </div>
+
+  <div class="stat-row">
+    <div class="stat-box"><div class="val" style="color:var(--accent)">247</div><div class="lbl">Total Documents</div><div class="chg up">↑ 12 this month</div></div>
+    <div class="stat-box"><div class="val" style="color:var(--accent2)">58</div><div class="lbl">Total Employees</div><div class="chg up">↑ 3 new hires</div></div>
+    <div class="stat-box"><div class="val" style="color:var(--green)">41</div><div class="lbl">Documents Uploaded</div><div class="chg" style="color:var(--muted)">This month</div></div>
+    <div class="stat-box"><div class="val" style="color:var(--red)">6</div><div class="lbl">Pending Actions</div><div class="chg down">↑ 2 flagged</div></div>
+  </div>
+
+  <div class="toolbar">
+    <div class="search-wrap">
+      <input type="text" id="searchInput" placeholder="Search by employee, type, document…" oninput="applyFilters()"/>
+    </div>
+    <div class="sel-wrap">
+      <select id="typeFilter" onchange="applyFilters()">
+        <option value="all">All Types</option>
+        <option>Offer Letter</option>
+        <option>Contract</option>
+        <option>Payslip</option>
+        <option>Appraisal</option>
+        <option>Compliance Certificate</option>
+      </select>
+    </div>
+    <div class="sel-wrap">
+      <select id="deptFilter" onchange="applyFilters()">
+        <option value="all">All Departments</option>
+        <option>Engineering</option>
+        <option>Design</option>
+        <option>Marketing</option>
+        <option>HR</option>
+      </select>
+    </div>
+    <button class="upload-btn" onclick="openUpload()">⬆ Upload Document</button>
+  </div>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Employee</th>
+          <th>Document</th>
+          <th>Type</th>
+          <th>Department</th>
+          <th>Date</th>
+          <th>Size</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody id="tableBody"></tbody>
+    </table>
+    <div class="pagination">
+      <span class="pag-info" id="pagInfo"></span>
+      <div class="pag-btns">
+        <button class="pag-btn" onclick="prevPage()">← Prev</button>
+        <button class="pag-btn active" id="pageNum">1</button>
+        <button class="pag-btn" onclick="nextPage()">Next →</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Upload Modal -->
+<div class="overlay" id="uploadOverlay">
+  <div class="modal">
+    <div class="modal-close" onclick="closeUpload()">✕</div>
+    <h2>Upload Document</h2>
+    <div class="field"><label>Employee</label>
+      <select class="modal-select"><option>Rahul Sharma (EMP-001)</option><option>Priya Nair (EMP-002)</option><option>Arjun Mehta (EMP-003)</option><option>Sneha Rao (EMP-004)</option></select>
+    </div>
+    <div class="field"><label>Document Type</label>
+      <select class="modal-select"><option>Offer Letter</option><option>Contract</option><option>Payslip</option><option>Appraisal</option><option>Compliance Certificate</option></select>
+    </div>
+    <div class="file-drop" onclick="this.style.borderColor='var(--accent)'">📁 Click to browse or drag & drop file here<br><span style="font-size:12px;margin-top:6px;display:block">PDF, DOC, DOCX up to 10 MB</span></div>
+    <button class="modal-btn" onclick="closeUpload()">Upload Document</button>
+  </div>
+</div>
+
+<!-- Delete Modal -->
+<div class="overlay" id="delOverlay">
+  <div class="modal del-modal">
+    <div class="warn">🗑️</div>
+    <h2>Delete Document?</h2>
+    <p id="delDocName">This action soft-deletes the document. It will be flagged in DynamoDB but preserved in S3 versioning.</p>
+    <div class="del-modal-btns">
+      <button class="cancel-btn" onclick="closeDel()">Cancel</button>
+      <button class="confirm-del" onclick="confirmDelete()">Delete</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const avColors=['linear-gradient(135deg,#3b82f6,#8b5cf6)','linear-gradient(135deg,#22c55e,#3b82f6)','linear-gradient(135deg,#f59e0b,#ef4444)','linear-gradient(135deg,#8b5cf6,#ec4899)','linear-gradient(135deg,#ec4899,#f59e0b)','linear-gradient(135deg,#14b8a6,#3b82f6)','linear-gradient(135deg,#f59e0b,#22c55e)','linear-gradient(135deg,#ef4444,#8b5cf6)'];
+const allDocs=[
+  {emp:'Rahul Sharma',eid:'EMP-001',dept:'Engineering',doc:'Offer Letter — Software Engineer',type:'Offer Letter',date:'2023-03-15',size:'320 KB'},
+  {emp:'Rahul Sharma',eid:'EMP-001',dept:'Engineering',doc:'Employment Contract 2023',type:'Contract',date:'2023-03-20',size:'1.1 MB'},
+  {emp:'Rahul Sharma',eid:'EMP-001',dept:'Engineering',doc:'Payslip — March 2026',type:'Payslip',date:'2026-04-01',size:'182 KB'},
+  {emp:'Rahul Sharma',eid:'EMP-001',dept:'Engineering',doc:'Annual Appraisal 2024',type:'Appraisal',date:'2025-01-20',size:'540 KB'},
+  {emp:'Rahul Sharma',eid:'EMP-001',dept:'Engineering',doc:'Safety Compliance Certificate',type:'Compliance Certificate',date:'2025-06-01',size:'210 KB'},
+  {emp:'Priya Nair',eid:'EMP-002',dept:'Engineering',doc:'Offer Letter — Backend Dev',type:'Offer Letter',date:'2023-06-01',size:'315 KB'},
+  {emp:'Priya Nair',eid:'EMP-002',dept:'Engineering',doc:'Payslip — March 2026',type:'Payslip',date:'2026-04-01',size:'178 KB'},
+  {emp:'Priya Nair',eid:'EMP-002',dept:'Engineering',doc:'Mid-Year Review 2025',type:'Appraisal',date:'2025-07-15',size:'480 KB'},
+  {emp:'Arjun Mehta',eid:'EMP-003',dept:'Engineering',doc:'Offer Letter — DevOps',type:'Offer Letter',date:'2022-11-10',size:'300 KB'},
+  {emp:'Arjun Mehta',eid:'EMP-003',dept:'Engineering',doc:'Employment Contract 2022',type:'Contract',date:'2022-11-14',size:'1.0 MB'},
+  {emp:'Karan Patel',eid:'EMP-005',dept:'Design',doc:'Offer Letter — UI Designer',type:'Offer Letter',date:'2024-03-10',size:'308 KB'},
+  {emp:'Karan Patel',eid:'EMP-005',dept:'Design',doc:'Design NDA 2024',type:'Contract',date:'2024-03-15',size:'850 KB'},
+  {emp:'Ananya Joshi',eid:'EMP-007',dept:'Marketing',doc:'Offer Letter — Content Lead',type:'Offer Letter',date:'2024-08-01',size:'295 KB'},
+  {emp:'Ananya Joshi',eid:'EMP-007',dept:'Marketing',doc:'Payslip — March 2026',type:'Payslip',date:'2026-04-01',size:'174 KB'},
+  {emp:'Vikram Das',eid:'EMP-008',dept:'Marketing',doc:'Payslip — March 2026',type:'Payslip',date:'2026-04-01',size:'176 KB'},
+];
+
+function typeClass(t){const m={'Offer Letter':'pill-offer','Contract':'pill-contract','Payslip':'pill-payslip','Appraisal':'pill-appraisal','Compliance Certificate':'pill-compliance'};return m[t]||'';}
+function typeIcon(t){const m={'Offer Letter':'📄','Contract':'📝','Payslip':'💰','Appraisal':'⭐','Compliance Certificate':'🏅'};return m[t]||'📁';}
+function fmtDate(d){return new Date(d).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'});}
+function initials(n){return n.split(' ').map(p=>p[0]).join('').substring(0,2);}
+
+let filtered=[...allDocs];
+let page=1;const perPage=8;
+let delIdx=null;
+
+function applyFilters(){
+  const q=document.getElementById('searchInput').value.toLowerCase();
+  const t=document.getElementById('typeFilter').value;
+  const d=document.getElementById('deptFilter').value;
+  filtered=allDocs.filter(r=>{
+    const matchQ=!q||r.emp.toLowerCase().includes(q)||r.doc.toLowerCase().includes(q)||r.eid.toLowerCase().includes(q);
+    const matchT=t==='all'||r.type===t;
+    const matchD=d==='all'||r.dept===d;
+    return matchQ&&matchT&&matchD;
+  });
+  page=1;renderTable();
+}
+
+function renderTable(){
+  const start=(page-1)*perPage,end=start+perPage;
+  const rows=filtered.slice(start,end);
+  document.getElementById('pagInfo').textContent=`Showing ${start+1}–${Math.min(end,filtered.length)} of ${filtered.length} documents`;
+  document.getElementById('pageNum').textContent=page;
+  const tb=document.getElementById('tableBody');
+  if(!rows.length){tb.innerHTML='<tr><td colspan="7" style="text-align:center;padding:48px;color:var(--muted)">No documents found</td></tr>';return;}
+  tb.innerHTML=rows.map((r,i)=>{
+    const ci=(start+i)%avColors.length;
+    return `<tr>
+      <td><div class="emp-cell"><div class="emp-av" style="background:${avColors[ci]}">${initials(r.emp)}</div><div><div class="emp-name">${r.emp}</div><div class="emp-id">${r.eid} · ${r.dept}</div></div></div></td>
+      <td>${r.doc}</td>
+      <td><span class="type-pill ${typeClass(r.type)}">${typeIcon(r.type)} ${r.type}</span></td>
+      <td style="color:var(--muted)">${r.dept}</td>
+      <td style="color:var(--muted)">${fmtDate(r.date)}</td>
+      <td style="color:var(--muted)">${r.size}</td>
+      <td>
+        <button class="action-btn">👁 View</button>
+        <button class="action-btn">✏️ Update</button>
+        <button class="del-btn" onclick="openDel(${start+i},'${r.doc.replace(/'/g,"\\'")}')">🗑</button>
+      </td>
+    </tr>`;}).join('');
+}
+
+function prevPage(){if(page>1){page--;renderTable();}}
+function nextPage(){if(page*perPage<filtered.length){page++;renderTable();}}
+function openUpload(){document.getElementById('uploadOverlay').classList.add('open');}
+function closeUpload(){document.getElementById('uploadOverlay').classList.remove('open');}
+function openDel(i,name){delIdx=i;document.getElementById('delDocName').textContent=`"${name}" will be soft-deleted. The file is preserved in S3 versioning.`;document.getElementById('delOverlay').classList.add('open');}
+function closeDel(){document.getElementById('delOverlay').classList.remove('open');delIdx=null;}
+function confirmDelete(){if(delIdx!==null){filtered.splice(delIdx,1);}closeDel();renderTable();}
+document.querySelectorAll('.overlay').forEach(o=>o.addEventListener('click',function(e){if(e.target===this){this.classList.remove('open');}}));
+
+applyFilters();
+</script>
+</body>
+</html>

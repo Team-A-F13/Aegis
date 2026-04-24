@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>DocVault — Manager Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  :root{--bg:#0a0c10;--surface:#12151c;--border:#1e2330;--accent:#e8c547;--accent2:#3b82f6;--purple:#8b5cf6;--text:#f0f2f7;--muted:#6b7280;}
+  body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;min-height:100vh;}
+  nav{background:var(--surface);border-bottom:1px solid var(--border);padding:0 32px;height:64px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100;}
+  .logo{display:flex;align-items:center;gap:10px;font-family:'Syne',sans-serif;font-size:20px;font-weight:800;}
+  .logo-icon{width:36px;height:36px;background:var(--accent);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:16px;}
+  .logo span{color:var(--accent);}
+  .nav-right{display:flex;align-items:center;gap:16px;}
+  .badge{background:rgba(139,92,246,.15);color:var(--purple);border:1px solid rgba(139,92,246,.3);border-radius:20px;padding:4px 12px;font-size:12px;font-weight:600;}
+  .avatar{width:36px;height:36px;background:linear-gradient(135deg,#8b5cf6,#3b82f6);border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;}
+  .logout{background:none;border:1px solid var(--border);color:var(--muted);border-radius:8px;padding:6px 14px;font-size:13px;cursor:pointer;font-family:'DM Sans',sans-serif;}
+  .container{max-width:1200px;margin:0 auto;padding:36px 24px;}
+  .page-header{margin-bottom:28px;}
+  .page-header h1{font-family:'Syne',sans-serif;font-size:28px;font-weight:700;margin-bottom:6px;}
+  .page-header p{color:var(--muted);font-size:15px;}
+
+  /* TEAM SELECTOR */
+  .team-bar{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:20px 24px;margin-bottom:28px;display:flex;align-items:center;gap:20px;flex-wrap:wrap;}
+  .team-bar label{font-size:13px;color:var(--muted);font-weight:500;text-transform:uppercase;letter-spacing:.5px;white-space:nowrap;}
+  .select-wrap{position:relative;flex:1;max-width:260px;}
+  .select-wrap select{width:100%;background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:11px 40px 11px 14px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:14px;outline:none;appearance:none;cursor:pointer;}
+  .select-wrap::after{content:'▾';position:absolute;right:14px;top:50%;transform:translateY(-50%);color:var(--muted);pointer-events:none;}
+  .search-wrap{position:relative;flex:1;max-width:300px;}
+  .search-wrap input{width:100%;background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:11px 14px 11px 38px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:14px;outline:none;transition:border-color .2s;}
+  .search-wrap input:focus{border-color:var(--accent);}
+  .search-wrap::before{content:'🔍';position:absolute;left:13px;top:50%;transform:translateY(-50%);font-size:13px;}
+  .search-wrap input::placeholder{color:var(--muted);}
+
+  /* MEMBER LIST */
+  .section-title{font-family:'Syne',sans-serif;font-size:16px;font-weight:700;margin-bottom:16px;display:flex;align-items:center;gap:10px;}
+  .count-tag{background:rgba(59,130,246,.1);color:var(--accent2);border-radius:20px;padding:3px 10px;font-size:12px;font-weight:600;font-family:'DM Sans',sans-serif;}
+  .members-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px;margin-bottom:36px;}
+  .member-card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:18px;cursor:pointer;transition:border-color .2s,transform .2s;text-align:center;}
+  .member-card:hover,.member-card.selected{border-color:var(--purple);transform:translateY(-2px);}
+  .member-card.selected{background:rgba(139,92,246,.05);}
+  .m-avatar{width:52px;height:52px;border-radius:50%;margin:0 auto 12px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:18px;}
+  .m-name{font-family:'Syne',sans-serif;font-size:15px;font-weight:600;margin-bottom:4px;}
+  .m-role{font-size:12px;color:var(--muted);}
+  .m-docs{margin-top:10px;background:rgba(232,197,71,.08);color:var(--accent);border-radius:6px;padding:4px 8px;font-size:12px;font-weight:600;}
+
+  /* DOC TABLE */
+  .docs-panel{background:var(--surface);border:1px solid var(--border);border-radius:16px;overflow:hidden;}
+  .docs-panel-header{padding:18px 24px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;}
+  .docs-panel-header h3{font-family:'Syne',sans-serif;font-size:16px;font-weight:700;}
+  table{width:100%;border-collapse:collapse;}
+  th{text-align:left;padding:12px 20px;font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;border-bottom:1px solid var(--border);}
+  td{padding:14px 20px;font-size:14px;border-bottom:1px solid rgba(30,35,48,.6);}
+  tr:last-child td{border-bottom:none;}
+  tr:hover td{background:rgba(255,255,255,.02);}
+  .type-pill{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:600;}
+  .pill-offer{background:rgba(34,197,94,.1);color:#22c55e;}
+  .pill-contract{background:rgba(59,130,246,.1);color:var(--accent2);}
+  .pill-payslip{background:rgba(232,197,71,.1);color:var(--accent);}
+  .pill-appraisal{background:rgba(139,92,246,.1);color:var(--purple);}
+  .pill-compliance{background:rgba(239,68,68,.1);color:#ef4444;}
+  .action-btn{background:none;border:1px solid var(--border);border-radius:7px;padding:5px 12px;font-size:12px;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif;color:var(--text);transition:border-color .2s;margin-right:6px;}
+  .action-btn:hover{border-color:var(--accent);color:var(--accent);}
+  .empty-state{padding:48px;text-align:center;color:var(--muted);}
+  .empty-state .big{font-size:40px;margin-bottom:12px;}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="logo"><div class="logo-icon">🗄️</div>Doc<span>Vault</span></div>
+  <div class="nav-right">
+    <span class="badge">Manager</span>
+    <div class="avatar">PM</div>
+    <button class="logout" onclick="window.location.href='login.html'">Sign out</button>
+  </div>
+</nav>
+
+<div class="container">
+  <div class="page-header">
+    <h1>Manager Dashboard</h1>
+    <p>View and manage documents for your direct reports</p>
+  </div>
+
+  <div class="team-bar">
+    <label>Team</label>
+    <div class="select-wrap">
+      <select id="teamSelect" onchange="selectTeam(this.value)">
+        <option value="engineering">Engineering</option>
+        <option value="design">Design</option>
+        <option value="marketing">Marketing</option>
+      </select>
+    </div>
+    <label>Search member</label>
+    <div class="search-wrap">
+      <input type="text" id="memberSearch" placeholder="Name or employee ID…" oninput="filterMembers()"/>
+    </div>
+  </div>
+
+  <div class="section-title">Team Members <span class="count-tag" id="memberCount">4 members</span></div>
+  <div class="members-grid" id="membersGrid"></div>
+
+  <div class="section-title" id="docPanelTitle" style="display:none">Documents</div>
+  <div class="docs-panel" id="docsPanel" style="display:none">
+    <div class="docs-panel-header">
+      <h3 id="docPanelName">—</h3>
+      <span id="docPanelCount" style="font-size:13px;color:var(--muted);"></span>
+    </div>
+    <table>
+      <thead><tr><th>Document</th><th>Type</th><th>Date</th><th>Size</th><th>Actions</th></tr></thead>
+      <tbody id="docTableBody"></tbody>
+    </table>
+  </div>
+</div>
+
+<script>
+const teams={
+  engineering:[
+    {id:'EMP-001',name:'Rahul Sharma',role:'Software Engineer',color:'linear-gradient(135deg,#3b82f6,#8b5cf6)',initials:'RS'},
+    {id:'EMP-002',name:'Priya Nair',role:'Backend Dev',color:'linear-gradient(135deg,#22c55e,#3b82f6)',initials:'PN'},
+    {id:'EMP-003',name:'Arjun Mehta',role:'DevOps',color:'linear-gradient(135deg,#f59e0b,#ef4444)',initials:'AM'},
+    {id:'EMP-004',name:'Sneha Rao',role:'QA Engineer',color:'linear-gradient(135deg,#8b5cf6,#ec4899)',initials:'SR'},
+  ],
+  design:[
+    {id:'EMP-005',name:'Karan Patel',role:'UI Designer',color:'linear-gradient(135deg,#ec4899,#f59e0b)',initials:'KP'},
+    {id:'EMP-006',name:'Divya Singh',role:'UX Researcher',color:'linear-gradient(135deg,#14b8a6,#3b82f6)',initials:'DS'},
+  ],
+  marketing:[
+    {id:'EMP-007',name:'Ananya Joshi',role:'Content Lead',color:'linear-gradient(135deg,#f59e0b,#22c55e)',initials:'AJ'},
+    {id:'EMP-008',name:'Vikram Das',role:'Growth',color:'linear-gradient(135deg,#ef4444,#8b5cf6)',initials:'VD'},
+    {id:'EMP-009',name:'Meena Iyer',role:'Brand Manager',color:'linear-gradient(135deg,#3b82f6,#22c55e)',initials:'MI'},
+  ],
+};
+
+const memberDocs={
+  'EMP-001':[
+    {name:'Offer Letter — Software Engineer',type:'Offer Letter',date:'2023-03-15',size:'320 KB'},
+    {name:'Employment Contract 2023',type:'Contract',date:'2023-03-20',size:'1.1 MB'},
+    {name:'Payslip — March 2026',type:'Payslip',date:'2026-04-01',size:'182 KB'},
+    {name:'Annual Appraisal 2024',type:'Appraisal',date:'2025-01-20',size:'540 KB'},
+    {name:'Safety Compliance Cert',type:'Compliance Certificate',date:'2025-06-01',size:'210 KB'},
+  ],
+  'EMP-002':[
+    {name:'Offer Letter — Backend Dev',type:'Offer Letter',date:'2023-06-01',size:'315 KB'},
+    {name:'Payslip — March 2026',type:'Payslip',date:'2026-04-01',size:'178 KB'},
+    {name:'Mid-Year Review 2025',type:'Appraisal',date:'2025-07-15',size:'480 KB'},
+  ],
+  'EMP-003':[
+    {name:'Offer Letter — DevOps Engineer',type:'Offer Letter',date:'2022-11-10',size:'300 KB'},
+    {name:'Employment Contract 2022',type:'Contract',date:'2022-11-14',size:'1.0 MB'},
+    {name:'Payslip — March 2026',type:'Payslip',date:'2026-04-01',size:'180 KB'},
+  ],
+  'EMP-004':[
+    {name:'Offer Letter — QA Engineer',type:'Offer Letter',date:'2024-02-01',size:'310 KB'},
+    {name:'Payslip — March 2026',type:'Payslip',date:'2026-04-01',size:'176 KB'},
+    {name:'Compliance Certificate 2025',type:'Compliance Certificate',date:'2025-06-15',size:'195 KB'},
+  ],
+};
+
+function typeClass(t){const m={'Offer Letter':'pill-offer','Contract':'pill-contract','Payslip':'pill-payslip','Appraisal':'pill-appraisal','Compliance Certificate':'pill-compliance'};return m[t]||'';}
+function typeIcon(t){const m={'Offer Letter':'📄','Contract':'📝','Payslip':'💰','Appraisal':'⭐','Compliance Certificate':'🏅'};return m[t]||'📁';}
+function fmtDate(d){return new Date(d).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'});}
+
+let currentTeam='engineering';
+let selectedMember=null;
+
+function renderMembers(members){
+  const g=document.getElementById('membersGrid');
+  document.getElementById('memberCount').textContent=members.length+' members';
+  g.innerHTML=members.map(m=>`
+    <div class="member-card ${selectedMember&&selectedMember.id===m.id?'selected':''}" onclick="selectMember(${JSON.stringify(m).split('"').join('&quot;')})">
+      <div class="m-avatar" style="background:${m.color}">${m.initials}</div>
+      <div class="m-name">${m.name}</div>
+      <div class="m-role">${m.role} · ${m.id}</div>
+      <div class="m-docs">${(memberDocs[m.id]||[]).length} documents</div>
+    </div>`).join('');
+}
+
+function selectTeam(t){currentTeam=t;selectedMember=null;document.getElementById('docsPanel').style.display='none';document.getElementById('docPanelTitle').style.display='none';renderMembers(teams[t]||[]);}
+
+function filterMembers(){
+  const q=document.getElementById('memberSearch').value.toLowerCase();
+  const list=(teams[currentTeam]||[]).filter(m=>m.name.toLowerCase().includes(q)||m.id.toLowerCase().includes(q));
+  renderMembers(list);
+}
+
+function selectMember(m){
+  selectedMember=m;
+  renderMembers((teams[currentTeam]||[]).filter(x=>!document.getElementById('memberSearch').value||x.name.toLowerCase().includes(document.getElementById('memberSearch').value.toLowerCase())));
+  const docs=memberDocs[m.id]||[];
+  document.getElementById('docPanelTitle').style.display='flex';
+  document.getElementById('docsPanel').style.display='block';
+  document.getElementById('docPanelName').textContent=m.name+''s Documents';
+  document.getElementById('docPanelCount').textContent=docs.length+' files';
+  const tbody=document.getElementById('docTableBody');
+  if(!docs.length){tbody.innerHTML='<tr><td colspan="5"><div class="empty-state"><div class="big">📂</div>No documents found</div></td></tr>';return;}
+  tbody.innerHTML=docs.map(d=>`
+    <tr>
+      <td><strong>${d.name}</strong></td>
+      <td><span class="type-pill ${typeClass(d.type)}">${typeIcon(d.type)} ${d.type}</span></td>
+      <td style="color:var(--muted)">${fmtDate(d.date)}</td>
+      <td style="color:var(--muted)">${d.size}</td>
+      <td>
+        <button class="action-btn">👁 View</button>
+        <button class="action-btn">⬇ Download</button>
+      </td>
+    </tr>`).join('');
+}
+
+renderMembers(teams.engineering);
+</script>
+</body>
+</html>

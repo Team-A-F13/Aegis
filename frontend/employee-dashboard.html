@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>DocVault — My Documents</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  :root{--bg:#0a0c10;--surface:#12151c;--surface2:#181c26;--border:#1e2330;--accent:#e8c547;--accent2:#3b82f6;--green:#22c55e;--text:#f0f2f7;--muted:#6b7280;}
+  body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;min-height:100vh;}
+
+  /* NAV */
+  nav{background:var(--surface);border-bottom:1px solid var(--border);padding:0 32px;height:64px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100;}
+  .logo{display:flex;align-items:center;gap:10px;font-family:'Syne',sans-serif;font-size:20px;font-weight:800;}
+  .logo-icon{width:36px;height:36px;background:var(--accent);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:16px;}
+  .logo span{color:var(--accent);}
+  .nav-right{display:flex;align-items:center;gap:16px;}
+  .avatar{width:36px;height:36px;background:linear-gradient(135deg,#3b82f6,#8b5cf6);border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;}
+  .badge{background:rgba(232,197,71,.15);color:var(--accent);border:1px solid rgba(232,197,71,.3);border-radius:20px;padding:4px 12px;font-size:12px;font-weight:600;}
+  .logout{background:none;border:1px solid var(--border);color:var(--muted);border-radius:8px;padding:6px 14px;font-size:13px;cursor:pointer;font-family:'DM Sans',sans-serif;transition:border-color .2s;}
+  .logout:hover{border-color:var(--muted);}
+
+  /* LAYOUT */
+  .container{max-width:1100px;margin:0 auto;padding:36px 24px;}
+  .page-header{margin-bottom:32px;}
+  .page-header h1{font-family:'Syne',sans-serif;font-size:28px;font-weight:700;margin-bottom:6px;}
+  .page-header p{color:var(--muted);font-size:15px;}
+
+  /* STATS */
+  .stats{display:grid;grid-template-columns:repeat(5,1fr);gap:16px;margin-bottom:36px;}
+  .stat-card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:20px 16px;text-align:center;cursor:pointer;transition:border-color .2s,transform .2s;}
+  .stat-card:hover,.stat-card.active{border-color:var(--accent);transform:translateY(-2px);}
+  .stat-card.active{background:rgba(232,197,71,.06);}
+  .stat-icon{font-size:24px;margin-bottom:10px;}
+  .stat-count{font-family:'Syne',sans-serif;font-size:22px;font-weight:700;color:var(--accent);}
+  .stat-label{font-size:12px;color:var(--muted);margin-top:4px;font-weight:500;}
+
+  /* FILTERS */
+  .toolbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;gap:16px;flex-wrap:wrap;}
+  .search-wrap{position:relative;flex:1;max-width:360px;}
+  .search-wrap input{width:100%;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:10px 16px 10px 40px;color:var(--text);font-size:14px;font-family:'DM Sans',sans-serif;outline:none;transition:border-color .2s;}
+  .search-wrap input:focus{border-color:var(--accent);}
+  .search-wrap::before{content:'🔍';position:absolute;left:14px;top:50%;transform:translateY(-50%);font-size:14px;}
+  .sort-wrap select{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:10px 14px;color:var(--text);font-size:14px;font-family:'DM Sans',sans-serif;outline:none;cursor:pointer;}
+
+  /* DOC GRID */
+  .doc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:20px;}
+  .doc-card{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:24px;transition:border-color .2s,transform .2s;cursor:pointer;position:relative;overflow:hidden;}
+  .doc-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:var(--accent);opacity:0;transition:opacity .2s;}
+  .doc-card:hover{border-color:rgba(232,197,71,.4);transform:translateY(-3px);}
+  .doc-card:hover::before{opacity:1;}
+  .doc-type-tag{display:inline-flex;align-items:center;gap:6px;background:rgba(59,130,246,.1);color:var(--accent2);border:1px solid rgba(59,130,246,.2);border-radius:6px;padding:4px 10px;font-size:11px;font-weight:600;letter-spacing:.5px;text-transform:uppercase;margin-bottom:14px;}
+  .doc-name{font-family:'Syne',sans-serif;font-size:16px;font-weight:600;margin-bottom:6px;line-height:1.4;}
+  .doc-meta{font-size:12px;color:var(--muted);margin-bottom:18px;}
+  .doc-meta span{margin-right:12px;}
+  .doc-actions{display:flex;gap:10px;}
+  .btn-view{flex:1;background:rgba(232,197,71,.1);color:var(--accent);border:1px solid rgba(232,197,71,.3);border-radius:8px;padding:9px;font-size:13px;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif;transition:background .2s;}
+  .btn-view:hover{background:rgba(232,197,71,.2);}
+  .btn-dl{flex:1;background:var(--accent);color:#0a0c10;border:none;border-radius:8px;padding:9px;font-size:13px;font-weight:700;cursor:pointer;font-family:'DM Sans',sans-serif;transition:opacity .2s;}
+  .btn-dl:hover{opacity:.85;}
+  .doc-size{position:absolute;top:18px;right:18px;font-size:11px;color:var(--muted);background:var(--bg);border-radius:6px;padding:3px 8px;}
+
+  /* MODAL */
+  .modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:200;align-items:center;justify-content:center;backdrop-filter:blur(4px);}
+  .modal-overlay.open{display:flex;}
+  .modal{background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:36px;max-width:500px;width:100%;position:relative;animation:fadeUp .3s ease;}
+  @keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+  .modal-close{position:absolute;top:16px;right:16px;background:var(--bg);border:1px solid var(--border);border-radius:8px;width:32px;height:32px;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--muted);font-size:18px;}
+  .modal h2{font-family:'Syne',sans-serif;font-size:22px;font-weight:700;margin-bottom:8px;}
+  .modal-meta{color:var(--muted);font-size:14px;margin-bottom:24px;}
+  .modal-row{display:flex;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--border);font-size:14px;}
+  .modal-row:last-of-type{border-bottom:none;}
+  .modal-row .key{color:var(--muted);}
+  .modal-row .val{font-weight:500;}
+  .modal-btns{display:flex;gap:12px;margin-top:24px;}
+  .modal-btns .btn-view{padding:12px;}
+  .modal-btns .btn-dl{padding:12px;}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="logo">
+    <div class="logo-icon">🗄️</div>
+    Doc<span>Vault</span>
+  </div>
+  <div class="nav-right">
+    <span class="badge">Employee</span>
+    <div class="avatar">RS</div>
+    <button class="logout" onclick="window.location.href='login.html'">Sign out</button>
+  </div>
+</nav>
+
+<div class="container">
+  <div class="page-header">
+    <h1>My Documents</h1>
+    <p>All your personal employment documents in one place</p>
+  </div>
+
+  <div class="stats" id="stats">
+    <div class="stat-card active" onclick="filterDocs('all',this)">
+      <div class="stat-icon">📁</div>
+      <div class="stat-count">12</div>
+      <div class="stat-label">All Documents</div>
+    </div>
+    <div class="stat-card" onclick="filterDocs('Offer Letter',this)">
+      <div class="stat-icon">📄</div>
+      <div class="stat-count">1</div>
+      <div class="stat-label">Offer Letters</div>
+    </div>
+    <div class="stat-card" onclick="filterDocs('Contract',this)">
+      <div class="stat-icon">📝</div>
+      <div class="stat-count">2</div>
+      <div class="stat-label">Contracts</div>
+    </div>
+    <div class="stat-card" onclick="filterDocs('Payslip',this)">
+      <div class="stat-icon">💰</div>
+      <div class="stat-count">6</div>
+      <div class="stat-label">Payslips</div>
+    </div>
+    <div class="stat-card" onclick="filterDocs('Appraisal',this)">
+      <div class="stat-icon">⭐</div>
+      <div class="stat-count">2</div>
+      <div class="stat-label">Appraisals</div>
+    </div>
+  </div>
+
+  <div class="toolbar">
+    <div class="search-wrap">
+      <input type="text" id="searchInput" placeholder="Search documents..." oninput="searchDocs()"/>
+    </div>
+    <div class="sort-wrap">
+      <select onchange="sortDocs(this.value)">
+        <option value="newest">Newest first</option>
+        <option value="oldest">Oldest first</option>
+        <option value="name">Name A–Z</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="doc-grid" id="docGrid"></div>
+</div>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modal">
+  <div class="modal">
+    <div class="modal-close" onclick="closeModal()">✕</div>
+    <h2 id="modal-name">Document Title</h2>
+    <p class="modal-meta" id="modal-meta">Uploaded 20 Apr 2026 · 1.2 MB</p>
+    <div class="modal-row"><span class="key">Type</span><span class="val" id="modal-type">—</span></div>
+    <div class="modal-row"><span class="key">Version</span><span class="val" id="modal-version">—</span></div>
+    <div class="modal-row"><span class="key">Document ID</span><span class="val" id="modal-id">—</span></div>
+    <div class="modal-row"><span class="key">Uploaded by</span><span class="val" id="modal-by">—</span></div>
+    <div class="modal-btns">
+      <button class="btn-view">👁️ Preview</button>
+      <button class="btn-dl">⬇ Download</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const docs=[
+  {id:'DOC-001',name:'Offer Letter — Software Engineer',type:'Offer Letter',date:'2023-03-15',size:'320 KB',version:'v1',by:'HR Admin'},
+  {id:'DOC-002',name:'Employment Contract 2023',type:'Contract',date:'2023-03-20',size:'1.1 MB',version:'v2',by:'HR Admin'},
+  {id:'DOC-003',name:'Employment Contract Renewal 2025',type:'Contract',date:'2025-01-10',size:'1.0 MB',version:'v1',by:'HR Admin'},
+  {id:'DOC-004',name:'Payslip — January 2026',type:'Payslip',date:'2026-02-01',size:'180 KB',version:'v1',by:'Payroll'},
+  {id:'DOC-005',name:'Payslip — February 2026',type:'Payslip',date:'2026-03-01',size:'180 KB',version:'v1',by:'Payroll'},
+  {id:'DOC-006',name:'Payslip — March 2026',type:'Payslip',date:'2026-04-01',size:'182 KB',version:'v1',by:'Payroll'},
+  {id:'DOC-007',name:'Payslip — October 2025',type:'Payslip',date:'2025-11-01',size:'179 KB',version:'v1',by:'Payroll'},
+  {id:'DOC-008',name:'Payslip — November 2025',type:'Payslip',date:'2025-12-01',size:'180 KB',version:'v1',by:'Payroll'},
+  {id:'DOC-009',name:'Payslip — December 2025',type:'Payslip',date:'2026-01-01',size:'180 KB',version:'v1',by:'Payroll'},
+  {id:'DOC-010',name:'Annual Appraisal 2024',type:'Appraisal',date:'2025-01-20',size:'540 KB',version:'v1',by:'Manager'},
+  {id:'DOC-011',name:'Mid-Year Review 2025',type:'Appraisal',date:'2025-07-15',size:'480 KB',version:'v1',by:'Manager'},
+  {id:'DOC-012',name:'Safety Compliance Certificate',type:'Compliance Certificate',date:'2025-06-01',size:'210 KB',version:'v1',by:'HR Admin'},
+];
+
+let activeFilter='all';
+let rendered=docs;
+
+function typeIcon(t){
+  const m={'Offer Letter':'📄','Contract':'📝','Payslip':'💰','Appraisal':'⭐','Compliance Certificate':'🏅'};
+  return m[t]||'📁';
+}
+function fmtDate(d){return new Date(d).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'});}
+
+function renderDocs(list){
+  const g=document.getElementById('docGrid');
+  g.innerHTML=list.map(d=>`
+    <div class="doc-card">
+      <span class="doc-size">${d.size}</span>
+      <div class="doc-type-tag">${typeIcon(d.type)} ${d.type}</div>
+      <div class="doc-name">${d.name}</div>
+      <div class="doc-meta"><span>📅 ${fmtDate(d.date)}</span><span>${d.version}</span></div>
+      <div class="doc-actions">
+        <button class="btn-view" onclick="openModal(${JSON.stringify(d).split('"').join('&quot;')})">👁 View</button>
+        <button class="btn-dl">⬇ Download</button>
+      </div>
+    </div>`).join('');
+}
+
+function filterDocs(f,el){
+  activeFilter=f;
+  document.querySelectorAll('.stat-card').forEach(c=>c.classList.remove('active'));
+  el.classList.add('active');
+  applyAll();
+}
+function searchDocs(){applyAll();}
+function sortDocs(v){applyAll(v);}
+function applyAll(sort){
+  let list=activeFilter==='all'?[...docs]:docs.filter(d=>d.type===activeFilter);
+  const q=document.getElementById('searchInput').value.toLowerCase();
+  if(q) list=list.filter(d=>d.name.toLowerCase().includes(q)||d.type.toLowerCase().includes(q));
+  const s=sort||document.querySelector('.sort-wrap select').value;
+  if(s==='newest') list.sort((a,b)=>b.date.localeCompare(a.date));
+  else if(s==='oldest') list.sort((a,b)=>a.date.localeCompare(b.date));
+  else list.sort((a,b)=>a.name.localeCompare(b.name));
+  rendered=list;
+  renderDocs(list);
+}
+
+function openModal(d){
+  document.getElementById('modal-name').textContent=d.name;
+  document.getElementById('modal-meta').textContent=`Uploaded ${fmtDate(d.date)} · ${d.size}`;
+  document.getElementById('modal-type').textContent=d.type;
+  document.getElementById('modal-version').textContent=d.version;
+  document.getElementById('modal-id').textContent=d.id;
+  document.getElementById('modal-by').textContent=d.by;
+  document.getElementById('modal').classList.add('open');
+}
+function closeModal(){document.getElementById('modal').classList.remove('open');}
+document.getElementById('modal').addEventListener('click',function(e){if(e.target===this)closeModal();});
+
+renderDocs(docs);
+</script>
+</body>
+</html>
